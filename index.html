@@ -38,16 +38,17 @@ fill('fc',0,'Todas as cidades');fill('fl',2,'Todos os locais');draw()}
 const fail=e=>{$('msg').textContent='Não foi possível carregar dados.xlsx ('+e.message+'). Escolha a planilha: ';const i=document.createElement('input');i.type='file';i.accept='.xlsx';i.onchange=()=>i.files[0].arrayBuffer().then(parse).catch(fail);$('msg').append(i)};
 const E=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),$=i=>document.getElementById(i),money=v=>v==null?'–':'R$ '+Math.round(v).toLocaleString('pt-BR');
 const valid=a=>a.filter(r=>r[3]!=null&&parseInt(r[12])),people=a=>valid(a).reduce((s,r)=>s+parseInt(r[12]),0);
+const avgR=a=>{const v=valid(a);return v.length?v.reduce((s,r)=>s+r[3],0)/v.length:null};
 const avg=a=>{const p=people(a);return p?valid(a).reduce((s,r)=>s+r[3],0)/p:null};
 function group(a,i){const m={};a.forEach(r=>[].concat(r[i]).forEach(x=>{if(x)(m[x]=m[x]||[]).push(r)}));return Object.entries(m).sort((a,b)=>b[1].length-a[1].length)}
 function card(t,rows,cls,note){const mx=Math.max(1,...rows.map(r=>r[1]));return `<section class="${cls||''}"><h2>${t}</h2>${note?`<small>${note}</small>`:''}<div class="s">${rows.map(r=>`<div class="r"><span>${E(r[0])}</span><span class="t"><i style="display:block;width:${r[1]/mx*100}%"></i></span><span>${r[2]}</span></div>`).join('')||'<p>Sem respostas neste filtro.</p>'}</div></section>`}
 function count(a,i,t,order){let g=group(a,i);if(order)g.sort((x,y)=>order(x[0])-order(y[0]));const n=a.filter(r=>[].concat(r[i]).some(Boolean)).length;return card(t,g.map(([k,v])=>[k,v.length,`${v.length} (${Math.round(v.length/n*100)}%)`]),'',n+' responderam')}
-function money_by(a,i,t){const g=group(a,i).map(([k,v])=>[k+(valid(v).length<5?' *':''),avg(v),people(v)]).filter(r=>r[1]!=null);return card(t,g.map(r=>[r[0],r[1],`${money(r[1])} <small>${r[2]} pessoas</small>`]),'v','Ordenado pelo número de respostas')}
+function money_by(a,i,t,R){const g=group(a,i).map(([k,v])=>[k+(valid(v).length<5?' *':''),R?avgR(v):avg(v),R?valid(v).length:people(v)]).filter(r=>r[1]!=null);return card(t,g.map(r=>[r[0],r[1],`${money(r[1])} <small>${r[2]} ${R?'respostas':'pessoas'}</small>`]),'v',R?'Média do gasto informado por grupo respondente':'Ordenado pelo número de respostas')}
 function draw(){const c=$('fc').value,l=$('fl').value,a=D.filter(r=>(!c||r[0]==c)&&(!l||r[2]==l)),n=a.length;
 const pct=(i,f)=>{const v=a.filter(r=>r[i]);return v.length?Math.round(v.filter(r=>f(r[i])).length/v.length*100)+'%':'–'};
 $('k').innerHTML=[['Respostas',n],['Gasto médio por pessoa',money(avg(a))],['Gastaram ou pretendem gastar',pct(9,x=>x=='Sim')],['Recomendariam',pct(15,x=>x=='Sim')]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join('');
 const faixa=k=>parseInt((k.match(/\d+/)||[999])[0])+(k.startsWith('Acima')?1:0);
-$('g').innerHTML=money_by(a,0,'Gasto médio por pessoa, por cidade')+count(a,0,'Respostas por cidade')+money_by(a,1,'Gasto médio por pessoa, por bairro')+count(a,1,'Respostas por bairro')+
+$('g').innerHTML=money_by(a,0,'Gasto médio por pessoa, por cidade')+money_by(a,0,'Gasto médio por resposta, por cidade',1)+count(a,0,'Respostas por cidade')+money_by(a,1,'Gasto médio por pessoa, por bairro')+count(a,1,'Respostas por bairro')+
 count(a,4,'Faixa de gasto do grupo',faixa)+money_by(a,2,'Gasto médio por pessoa, por local')+
 [[2,'Local da pesquisa'],[9,'Realizou ou pretende realizar gasto?'],[5,'Em que gastou (várias opções)'],[10,'Vai consumir no comércio próximo?'],[11,'Veio com quem?'],[12,'Pessoas no grupo'],[6,'Veio só para o Natal de Luz?'],[7,'Pretende retornar a Contagem?'],[8,'Primeira visita?'],[13,'Contribui para o comércio e a renda?'],[14,'Importância do investimento da Prefeitura'],[15,'Recomendaria o evento?'],[16,'O que melhorar']].map(([i,t])=>count(a,i,t,i==12?k=>parseInt(k):null)).join('')}
 function fill(id,i,all){$(id).innerHTML=`<option value="">${all}</option>`+group(D,i).map(([k])=>`<option>${E(k)}</option>`).join('');$(id).onchange=draw}
