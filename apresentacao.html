@@ -163,6 +163,21 @@ h1.s2{font-size:124px}.foot{position:absolute;left:130px;bottom:80px;font:400 24
 .edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000}.edit-toggle{position:fixed;top:14px;left:14px;font-size:22px;padding:8px 12px;border:0;border-radius:8px;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s;z-index:10001;cursor:pointer}.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
 body.editing .t{outline:2px dashed var(--gold);outline-offset:6px;cursor:text}
 .msg{position:fixed;top:0;left:0;right:0;z-index:20000;background:#fff;color:#1a2030;padding:10px 16px;font:16px DM Sans,sans-serif}.msg:empty{display:none}
+
+/* === GRÁFICOS ANIMADOS (colunas, anéis, rosca e blocos) === */
+.cols{position:absolute;left:130px;right:130px;top:330px;height:640px;display:flex;gap:60px}.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.col .val{font:600 84px 'Source Serif 4',serif;color:var(--gold);margin-bottom:14px}.col .bar{width:100%;background:linear-gradient(180deg,var(--gold),#8a6d3a);transform:scaleY(0);transform-origin:bottom;transition:transform 1.2s var(--ease) var(--d)}.slide.visible .col .bar{transform:none}
+.col .lab{width:100%;text-align:center;font-size:38px;padding-top:18px;border-top:2px solid var(--bd);color:var(--warm)}
+.rings{position:absolute;left:130px;right:130px;top:350px;display:flex;gap:40px}.ring{position:relative;flex:1;text-align:center}.ring svg{display:block;margin:auto;width:100%;max-width:340px;transform:rotate(-90deg)}
+.ring .tr{fill:none;stroke:#0000001a;stroke-width:26}.ring .pg{fill:none;stroke:var(--goldL);stroke-width:26;stroke-linecap:round;stroke-dasharray:var(--c);stroke-dashoffset:var(--c);transition:stroke-dashoffset 1.6s var(--ease) var(--d)}.slide.visible .ring .pg{stroke-dashoffset:var(--o)}
+.ring .rv{position:absolute;left:0;right:0;top:122px;font:600 92px 'Source Serif 4',serif;color:var(--goldL)}.ring .rl{margin-top:26px;font-size:38px;line-height:1.25;min-height:100px;padding:0 10px}
+.donut{position:absolute;left:130px;top:350px;width:600px;height:600px}.donut svg{width:100%;transform:rotate(-90deg)}.donut .trd{fill:none;stroke:#ffffff12;stroke-width:56}
+.donut .sg{fill:none;stroke-width:56;stroke-dasharray:0 var(--C);stroke-dashoffset:var(--off);transition:stroke-dasharray 1s var(--ease) var(--d)}.slide.visible .donut .sg{stroke-dasharray:var(--L) var(--C)}
+.dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 130px 'Source Serif 4',serif;color:var(--gold);line-height:1}.dc small{font:400 36px 'DM Sans',sans-serif;color:var(--muted);margin-top:12px}
+.legend{position:absolute;left:880px;right:130px;top:400px}.lg{display:flex;align-items:center;gap:28px;padding:26px 0;border-top:1px solid var(--bd);font-size:48px}.lg i{width:28px;height:28px;border-radius:50%;flex:none}.lg span{flex:1}.lg em{font:600 52px 'Source Serif 4',serif;color:var(--gold)}
+.tree{position:absolute;left:130px;right:130px;top:330px;height:580px;display:flex;gap:14px}.tc{display:flex;flex-direction:column;gap:14px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;padding:24px 32px;background:#232F55;border:1px solid var(--bd);opacity:0;transform:scale(.93);transition:opacity .8s var(--ease) var(--d),transform .8s var(--ease) var(--d)}.slide.visible .tile{opacity:1;transform:none}
+.tile>span{font:400 46px 'Source Serif 4',serif}.tile b{font:600 96px/1 'Source Serif 4',serif;color:var(--gold)}.tile small{font-size:28px;color:var(--muted)}.tile.first{background:var(--gold);color:var(--ink);border-color:var(--gold)}.tile.first b{color:var(--ink)}.tile.first small{color:#3a3320}
 </style></head><body>
 <div id="msg" class="msg">Carregando dados…</div>
 <div class="deck-viewport"><main class="deck-stage" id="deckStage"></main></div>
@@ -175,7 +190,8 @@ let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:tr
 let w=0;addEventListener('wheel',e=>{if(Date.now()-w<700||Math.abs(e.deltaY)<20)return;w=Date.now();this.go(this.i+(e.deltaY>0?1:-1))},{passive:true});
 const h=parseInt(location.hash.slice(1));this.go(h>0?h-1:0)}
 scale(){const f=Math.min(innerWidth/1920,innerHeight/1080);this.st.style.transform=`translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`}
-go(n){this.i=Math.max(0,Math.min(n,this.s.length-1));this.s.forEach((s,k)=>{s.classList.toggle('active',k==this.i);s.classList.toggle('visible',k==this.i)});history.replaceState(null,'','#'+(this.i+1))}}
+go(n){this.i=Math.max(0,Math.min(n,this.s.length-1));this.s.forEach((s,k)=>{s.classList.toggle('active',k==this.i);s.classList.toggle('visible',k==this.i)});history.replaceState(null,'','#'+(this.i+1));this.count(this.s[this.i])}
+count(sl){const red=matchMedia('(prefers-reduced-motion:reduce)').matches;sl.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,sx=el.dataset.suffix||'';if(red){el.textContent=to+sx;return}const t0=performance.now()+300;el.textContent='0'+sx;const st=t=>{const k=Math.min(1,Math.max(0,(t-t0)/1300));el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+sx;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}}
 
 /* === CONFIGURAÇÃO: edite aqui o público total e os dias do evento === */
 const CFG={publico:400000,dias:29};
@@ -201,21 +217,29 @@ const fmN=(v,d=1)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFrac
 const bars=rows=>{const mx=Math.max(1,...rows.map(r=>r[1]));return '<div class="bars">'+rows.map((r,i)=>`<div class="row reveal" style="--d:${(.35+i*.12).toFixed(2)}s"><span class="t">${E(r[0])}</span><i><b style="width:${(r[1]/mx*100).toFixed(0)}%"></b></i><em class="t">${E(r[2])}</em></div>`).join('')+'</div>'};
 const sl=(c,n,k,b)=>`<section class="slide ${c}"><div class="k kl t">${k}</div><div class="k kr">${String(n).padStart(2,'0')} / 09</div>${b}</section>`;
 const tp=(o,k)=>Object.entries(o).filter(e=>e[0]).sort((a,b)=>b[1]-a[1]).slice(0,k),count=(a,f)=>a.reduce((o,r)=>{[].concat(f(r)).forEach(x=>o[x]=(o[x]||0)+1);return o},{});
+
+/* === COMPONENTES GRÁFICOS === */
+const cu=(v,s='')=>`<span data-count="${v}" data-suffix="${s}">${v}${s}</span>`;
+const colsC=rows=>{const mx=Math.max(1,...rows.map(r=>r[1]));return '<div class="cols">'+rows.map((r,i)=>`<div class="col"><div class="val">${cu(r[1],'%')}</div><div class="bar" style="height:${(r[1]/mx*360).toFixed(0)}px;--d:${(.3+i*.15).toFixed(2)}s"></div><div class="lab t">${E(r[0])}</div></div>`).join('')+'</div>'};
+const ringsC=rows=>{const C=2*Math.PI*120;return '<div class="rings">'+rows.map((r,i)=>`<div class="ring"><svg viewBox="0 0 300 300"><circle class="tr" cx="150" cy="150" r="120"/><circle class="pg" cx="150" cy="150" r="120" style="--c:${C.toFixed(1)};--o:${(C*(1-r[1]/100)).toFixed(1)};--d:${(.3+i*.15).toFixed(2)}s"/></svg><div class="rv">${cu(r[1],'%')}</div><div class="rl t">${E(r[0])}</div></div>`).join('')+'</div>'};
+const donutC=rows=>{const C=2*Math.PI*130,cl=['#C8A870','#E9DDBE','#6F8FC4','#8A96A8','#3E4D78'];let ac=0;const sg=rows.map((r,i)=>{const L=C*r[1]/100,s=`<circle class="sg" cx="200" cy="200" r="130" style="--L:${L.toFixed(1)};--C:${C.toFixed(1)};--off:${(-ac).toFixed(1)};--d:${(.3+i*.3).toFixed(2)}s;stroke:${cl[i%5]}"/>`;ac+=L;return s}).join('');
+return `<div class="donut"><svg viewBox="0 0 400 400"><circle class="trd" cx="200" cy="200" r="130"/>${sg}</svg><div class="dc">${cu(rows[0][1],'%')}<small class="t">${E(rows[0][0])}</small></div></div><div class="legend">${rows.map((r,i)=>`<div class="lg reveal" style="--d:${(.4+i*.15).toFixed(2)}s"><i style="background:${cl[i%5]}"></i><span class="t">${E(r[0])}</span><em>${cu(r[1],'%')}</em></div>`).join('')}</div>`};
+const treeC=rows=>{const A=rows.slice(0,2),B=rows.slice(2),sm=g=>g.reduce((s,r)=>s+r[1],0),k=(g,o)=>g.length?`<div class="tc" style="flex:${sm(g)}">${g.map((r,i)=>`<div class="tile${o+i==0?' first':''}" style="flex:${r[1]};--d:${(.3+(o+i)*.2).toFixed(2)}s"><span class="t">${E(r[0])}</span><b>${cu(r[1])}</b><small>citações</small></div>`).join('')}</div>`:'';return `<div class="tree">${k(A,0)}${k(B,2)}</div>`};
 /* === MONTAGEM DOS SLIDES A PARTIR DOS DADOS === */
 function build(){const n=D.length,gv=D.filter(r=>r[3]!=null),ok=gv.filter(r=>parseInt(r[12])),ppl=ok.reduce((s,r)=>s+parseInt(r[12]),0),pp=ppl?ok.reduce((s,r)=>s+r[3],0)/ppl:0,pr=gv.length?gv.reduce((s,r)=>s+r[3],0)/gv.length:0,tot=CFG.publico*pp;
 const P=i=>{const v=D.filter(r=>r[i]);return v.length?Math.round(v.filter(r=>sim(r[i])).length/v.length*100):0},rec=P(15),ret=P(7),sh=f=>Math.round(gv.filter(f).length/(gv.length||1)*100);
 const fx=[['Até R$ 50',sh(r=>r[3]==25)],['R$ 51 a 100',sh(r=>r[3]==75)],['R$ 101 a 200',sh(r=>r[3]==150)],['Acima de R$ 200',sh(r=>r[3]>=250)]],a100=sh(r=>r[3]>0&&r[3]<=75);
 const na=D.filter(r=>r[5].length).length,act=tp(count(D,r=>r[5]),4),ct=tp(count(D,r=>r[0]),4),th=tp(count(D,r=>r[16]),4),nm=D.filter(r=>r[16].length).length;
-const pub=CFG.publico%1000==0?CFG.publico/1000+' mil':CFG.publico.toLocaleString('pt-BR'),M=`R$&nbsp;${fmN(tot/1e6)}&nbsp;milhões`;
+const ctR=ct.map(c=>[c[0],Math.round(c[1]/n*100)]),rest=n-ct.reduce((s,c)=>s+c[1],0);if(rest>0)ctR.push(['Outras cidades',Math.round(rest/n*100)]);const pub=CFG.publico%1000==0?CFG.publico/1000+' mil':CFG.publico.toLocaleString('pt-BR'),M=`R$&nbsp;${fmN(tot/1e6)}&nbsp;milhões`;
 const S=[
 sl('dark',1,'Pesquisa de impacto econômico',`<i class="rule"></i><h1 class="reveal t">Natal de Luz: o <em>impacto econômico</em> da cidade acesa</h1><p class="sub reveal t" style="--d:.4s">Resultados da pesquisa com ${n} visitantes · Contagem, 2026</p>`),
 sl('dark',2,'Impacto estimado',`<p class="lead reveal t">O Natal de Luz movimentou cerca de</p><div class="big reveal t" style="--d:.2s">${M}</div><p class="sub reveal t" style="--d:.4s">${pub} pessoas × R$ ${Math.round(pp)} por pessoa · ${CFG.dias} dias de evento</p><p class="foot t">Estimativa: público informado × gasto médio por pessoa da amostra.</p>`),
 sl('light',3,'Gasto médio',`<h2 class="reveal t">Quanto cada visitante gasta</h2><div class="two"><div class="reveal" style="--d:.25s"><div class="big sm t">R$ ${Math.round(pp)}</div><p class="sub t">por pessoa</p></div><div class="reveal" style="--d:.45s"><div class="big sm t">R$ ${Math.round(pr)}</div><p class="sub t">por grupo respondente</p></div></div>`),
-sl('dark',4,'Faixas de gasto',`<h2 class="reveal t"><em>${a100}%</em> dos grupos gastam até R$ 100</h2>`+bars(fx.map(f=>[f[0],f[1],f[1]+'%']))),
-sl('light',5,'Onde se gasta',`<h2 class="reveal t">${E(cap(act[0]?act[0][0]:'–'))} lidera os gastos</h2>`+bars(act.map(a=>[cap(a[0]),a[1],Math.round(a[1]/(na||1)*100)+'%']))),
-sl('dark',6,'Origem do público',`<h2 class="reveal t"><em>${ct[0]?Math.round(ct[0][1]/n*100):0}%</em> do público é de ${E(ct[0]?ct[0][0]:'–')}</h2>`+bars(ct.map(c=>[c[0],c[1],Math.round(c[1]/n*100)+'%']))),
+sl('dark',4,'Faixas de gasto',`<h2 class="reveal t"><em>${a100}%</em> dos grupos gastam até R$ 100</h2>`+colsC(fx)),
+sl('light',5,'Onde se gasta',`<h2 class="reveal t">${E(cap(act[0]?act[0][0]:'–'))} lidera os gastos</h2>`+ringsC(act.map(a=>[cap(a[0]),Math.round(a[1]/(na||1)*100)]))),
+sl('dark',6,'Origem do público',`<h2 class="reveal t"><em>${ct[0]?Math.round(ct[0][1]/n*100):0}%</em> do público é de ${E(ct[0]?ct[0][0]:'–')}</h2>`+donutC(ctR)),
 sl('light',7,'Avaliação',`<h2 class="reveal t">O público aprova e quer voltar</h2><div class="two"><div class="reveal" style="--d:.25s"><div class="big sm t">${rec}%</div><p class="sub t">recomendam o evento</p></div><div class="reveal" style="--d:.45s"><div class="big sm t">${ret}%</div><p class="sub t">pretendem voltar</p></div></div>`),
-sl('dark',8,'O que melhorar',`<h2 class="reveal t">Principal pedido: <em>${E(th[0]?th[0][0]:'–')}</em></h2>`+bars(th.map(t=>[t[0],t[1],t[1]+' citações']))+`<p class="foot t">Respostas abertas de ${nm} visitantes, classificadas por palavras-chave.</p>`),
+sl('dark',8,'O que melhorar',`<h2 class="reveal t">Principal pedido: <em>${E(th[0]?th[0][0]:'–')}</em></h2>`+treeC(th)+`<p class="foot t">Respostas abertas de ${nm} visitantes, classificadas por palavras-chave.</p>`),
 sl('dark',9,'Em resumo',`<i class="rule"></i><h1 class="reveal t s2">Uma cidade acesa, <em>${M}</em> em movimento e ${rec}% de aprovação</h1><p class="sub reveal t" style="--d:.4s">Natal de Luz de Contagem · 2026</p>`)];
 $('deckStage').innerHTML=S.join('');new Deck()}
 /* === EDIÇÃO DE TEXTOS (tecla E): vale só nesta sessão; os números vêm sempre da planilha === */
